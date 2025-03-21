@@ -139,6 +139,12 @@ module Rswag
         # Accept header
         mime_list = Array(metadata[:operation][:produces] || swagger_doc[:produces])
         target_node = metadata[:response]
+        if mime_list.empty? && target_node.key?(:schema) 
+          Rswag::Specs.deprecator.warn <<~MESSAGE.squish
+            Rswag::Specs: WARNING: a schema was defined for a response, but no content-type was specified.
+            Please define a content-type using 'produces' (e.g.: `produces: ["application/json"]`) or remove the schema.
+          MESSAGE
+        end
         upgrade_content!(mime_list, target_node)
         metadata[:response].delete(:schema)
       end
