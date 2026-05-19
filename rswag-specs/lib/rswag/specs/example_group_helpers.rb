@@ -83,6 +83,12 @@ module Rswag
         metadata[:response][:schema] = value
       end
 
+      def content(mime_type, schema:)
+        metadata[:response][:content] ||= {}
+        metadata[:response][:content][mime_type] ||= {}
+        metadata[:response][:content][mime_type][:schema] = schema
+      end
+
       def header(name, attributes)
         metadata[:response][:headers] ||= {}
 

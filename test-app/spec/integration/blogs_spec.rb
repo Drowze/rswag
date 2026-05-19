@@ -280,4 +280,30 @@ RSpec.describe 'Blogs API', openapi_spec: 'v1/openapi.json', type: :request do
       end
     end
   end
+
+  path '/blogs/{id}/thumbnail-info' do
+    get 'Returns blog thumbnail metadata in multiple formats' do
+      parameter name: 'id', in: :path, schema: { type: :string }
+
+      let(:blog) { Blog.create(title: 'foo', content: 'bar', thumbnail: 'thumbnail.png') }
+      let(:request_params) { { 'id' => blog.id } }
+
+      response '200', 'thumbnail info' do
+        content 'image/png', schema: { type: :string, format: :binary }
+        content 'application/json', schema: {
+          type: :object,
+          properties: {
+            filename: { type: :string },
+            size: { type: :integer }
+          }
+        }
+
+        it 'is documented with multiple content types', document: false do |example|
+          # This test only validates spec generation; actual request behaviour
+          # is covered by the /blogs/{id}/download examples above.
+          expect(example.metadata[:response][:content].keys).to contain_exactly('image/png', 'application/json')
+        end
+      end
+    end
+  end
 end

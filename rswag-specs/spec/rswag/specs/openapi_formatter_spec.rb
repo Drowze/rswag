@@ -104,6 +104,59 @@ module Rswag
             expect(response_node.keys).not_to include(:produces, :schema)
           end
         end
+
+        context 'with content set directly via the content DSL method' do
+          let(:openapi_spec) { { openapi: '3.0' } }
+          let(:document) { nil }
+          let(:response_metadata) do
+            {
+              code: '200',
+              description: 'thumbnail found',
+              content: {
+                'image/png' => { schema: { type: :string, format: :binary } },
+                'application/json' => { schema: { type: :object, properties: { size: { type: :integer } } } }
+              }
+            }
+          end
+
+          it 'preserves all content type entries in the response' do
+            expect(openapi_spec.dig(:paths, '/blogs', :post, :responses, '200', :content)).to eq(
+              'image/png' => { schema: { type: :string, format: :binary } },
+              'application/json' => { schema: { type: :object, properties: { size: { type: :integer } } } }
+            )
+          end
+        end
+
+        context 'with content DSL and operation-level produces both set' do
+          let(:openapi_spec) { { openapi: '3.0' } }
+          let(:document) { nil }
+          let(:api_metadata) do
+            {
+              path_item: { template: '/blogs', parameters: [] },
+              operation: { verb: :get, summary: 'Gets a blog', produces: ['application/json'] },
+              response: {
+                code: '200',
+                description: 'blog found',
+                content: {
+                  'image/png' => { schema: { type: :string, format: :binary } }
+                },
+                schema: { type: :object }
+              },
+              document: nil
+            }
+          end
+
+          it 'does not overwrite content entries that already have a schema' do
+            png_schema = openapi_spec.dig(:paths, '/blogs', :get, :responses, '200', :content, 'image/png', :schema)
+            expect(png_schema).to eq(type: :string, format: :binary)
+          end
+
+          it 'fills in the fallback schema for mime types without an explicit schema' do
+            json_schema = openapi_spec.dig(:paths, '/blogs', :get, :responses, '200', :content, 'application/json',
+                                           :schema)
+            expect(json_schema).to eq(type: :object)
+          end
+        end
       end
 
       describe '#stop' do

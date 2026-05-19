@@ -107,8 +107,9 @@ module Rswag
 
         target_node[:content] ||= {}
         mime_list.each do |mime_type|
-          # TODO: upgrade to have content-type specific schema
-          (target_node[:content][mime_type] ||= {}).merge!(schema: schema)
+          entry = (target_node[:content][mime_type] ||= {})
+          # Don't overwrite a schema that was set explicitly via the `content` DSL method
+          entry.merge!(schema: schema) unless entry.key?(:schema)
         end
       end
 

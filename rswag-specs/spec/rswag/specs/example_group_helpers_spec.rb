@@ -153,6 +153,34 @@ module Rswag
         end
       end
 
+      describe '#content(mime_type, schema:)' do
+        let(:api_metadata) { { response: {} } }
+
+        context 'when called once' do
+          before { subject.content('image/png', schema: { type: :string, format: :binary }) }
+
+          it "adds schema to 'response[:content]' under the given mime type" do
+            expect(api_metadata[:response][:content]).to eq(
+              'image/png' => { schema: { type: :string, format: :binary } }
+            )
+          end
+        end
+
+        context 'when called with multiple mime types' do
+          before do
+            subject.content('image/png', schema: { type: :string, format: :binary })
+            subject.content('application/json', schema: { type: :object, properties: { size: { type: :integer } } })
+          end
+
+          it "adds each schema under its own mime type key" do
+            expect(api_metadata[:response][:content]).to eq(
+              'image/png' => { schema: { type: :string, format: :binary } },
+              'application/json' => { schema: { type: :object, properties: { size: { type: :integer } } } }
+            )
+          end
+        end
+      end
+
       describe '#header(name, attributes)' do
         before { subject.header('Date', type: 'string') }
 
